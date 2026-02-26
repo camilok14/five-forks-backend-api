@@ -1,8 +1,8 @@
-export interface Invoice {
-  amount: number;
+import { Receipt } from './receipt.model';
+
+export interface Invoice extends Receipt {
   currency: string;
   merchantId: string;
   merchantName: string;
-  subject: string;
   userId?: string;
 }

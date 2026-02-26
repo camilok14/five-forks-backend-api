@@ -5,8 +5,12 @@ import {
   type App,
   AppOptions,
 } from 'firebase-admin/app';
-import { firebaseFirestoreToken } from './inject.firebase.decorator';
+import {
+  firebaseFirestoreToken,
+  firebaseStorageToken,
+} from './inject.firebase.decorator';
 import { Firestore, getFirestore } from 'firebase-admin/firestore';
+import { getStorage, Storage } from 'firebase-admin/storage';
 
 @Global()
 @Module({})
@@ -14,6 +18,7 @@ export class FirebaseModule {
   public static forRoot(): DynamicModule {
     const options: AppOptions = {
       credential: applicationDefault(),
+      storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
     };
     const app: App = initializeApp(options);
 
@@ -22,10 +27,15 @@ export class FirebaseModule {
       useValue: getFirestore(app),
     };
 
+    const storageProvider: Provider<Storage> = {
+      provide: firebaseStorageToken,
+      useValue: getStorage(app),
+    };
+
     return {
-      exports: [firestoreProvider],
+      exports: [firestoreProvider, storageProvider],
       module: FirebaseModule,
-      providers: [firestoreProvider],
+      providers: [firestoreProvider, storageProvider],
     };
   }
 }
